@@ -4,10 +4,10 @@ import TaskListScreen from "./components/taches/TasksPage.jsx";
 import HistoryPage from "./components/taches/HistoryPage.jsx";
 import ProfilePage from "./components/accueil/ProfilePage.jsx";
 import TasksNew from "./components/NouvelleTache/TasksNew.jsx";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { HashRouter, Routes, Route } from "react-router-dom";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
-  <BrowserRouter>
+  <HashRouter>
     <Routes>
       <Route path="/" element={<App />} />
       <Route path="/tasks" element={<TaskListScreen />} />
@@ -15,5 +15,5 @@ ReactDOM.createRoot(document.getElementById("root")).render(
       <Route path="/profile" element={<ProfilePage />} />
       <Route path="/NouvelleTache" element={<TasksNew />} />
     </Routes>
-  </BrowserRouter>
+  </HashRouter>
 );
