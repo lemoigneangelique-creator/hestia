@@ -262,53 +262,11 @@ tr th {
   font-size: 14px;
 }
 
-.profile-details {
-  display: grid;
-  gap: 14px;
-  margin: 16px 0 0;
-}
-
-.profile-details div {
-  display: grid;
-  grid-template-columns: minmax(120px, 0.8fr) minmax(0, 1fr);
-  gap: 12px;
-}
-
-.profile-details dt {
-  color: #7a6a5a;
-  font-size: 14px;
-}
-
-.profile-details dd {
-  margin: 0;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
 .household-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-}
-
-.add-member-button {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border: 0;
-  border-radius: 50%;
-  background: #78834b;
-  color: #fff;
-  font: inherit;
-  font-size: 28px;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.add-member-button:hover {
-  background: #626d39;
 }
 
 .household-members {
@@ -328,6 +286,41 @@ tr th {
   font-weight: 600;
 }
 
+.household-member-button {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  width: 100%;
+  min-width: 0;
+  padding: 10px 6px;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.household-member-button:hover {
+  background: #f8f2e8;
+}
+
+.household-member-button[aria-pressed="true"] {
+  border-color: #78834b;
+  background: #f3f4e9;
+}
+
+.household-member-name {
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.household-member-role {
+  color: #746557;
+  font-size: 12px;
+  font-weight: 400;
+}
+
 .member-avatar {
   width: 58px;
   height: 58px;
@@ -336,45 +329,6 @@ tr th {
   box-shadow: 0 0 0 2px #d9c5a3;
   color: #4A3F35;
   font-size: 22px;
-}
-
-.add-member-form {
-  display: grid;
-  gap: 8px;
-  margin-top: 16px;
-}
-
-.add-member-form label {
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.add-member-form div {
-  display: flex;
-  gap: 8px;
-}
-
-.add-member-form input {
-  box-sizing: border-box;
-  min-width: 0;
-  min-height: 42px;
-  flex: 1;
-  padding: 8px 10px;
-  border: 1px solid #b9ad9e;
-  border-radius: 6px;
-  background: #fff;
-  color: #4A3F35;
-  font: inherit;
-}
-
-.add-member-form button {
-  border: 0;
-  border-radius: 6px;
-  padding: 8px 12px;
-  background: #78834b;
-  color: #fff;
-  font: inherit;
-  cursor: pointer;
 }
 
 .icon {

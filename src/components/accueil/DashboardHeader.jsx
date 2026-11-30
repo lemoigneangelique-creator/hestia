@@ -7,6 +7,7 @@ export default function DashboardHeader() {
     weekday: "long",
     day: "numeric",
     month: "long",
+    year: "numeric",
   }).replace(/^(\w)/, (match) => match.toUpperCase());
 
   return (

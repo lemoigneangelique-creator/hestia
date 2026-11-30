@@ -4,6 +4,28 @@ import { supabase } from "../../lib/supabase";
 import { addMonths, getLocalDateString } from "../../lib/taskDates";
 import TaskItem from "./TaskItem";
 
+function formatUpdatedDate(dateString) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateString ?? "");
+  if (!match) return "Date non renseignée";
+
+  const [, year, month, day] = match;
+  const date = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)));
+  if (
+    date.getUTCFullYear() !== Number(year) ||
+    date.getUTCMonth() !== Number(month) - 1 ||
+    date.getUTCDate() !== Number(day)
+  ) {
+    return "Date non renseignée";
+  }
+
+  return new Intl.DateTimeFormat("fr-FR", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(date);
+}
+
 // composant pour afficher la liste des tâches
 export default function TaskList() {
   const [tasks, setTasks] = useState([]);
@@ -58,6 +80,7 @@ export default function TaskList() {
             title={task.nom_tache}
             category={task.piece || "Sans pièce"}
             freq={task.frequence ? `Tous les ${task.frequence} mois` : "À planifier"}
+            updatedAt={formatUpdatedDate(task.date_derniere_maj)}
           />
         ))}
       <Link className="add-task" to="/NouvelleTache">

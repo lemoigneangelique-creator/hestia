@@ -4,12 +4,22 @@ import { supabase } from '../../lib/supabase';
 
 const avatarColors = ['#d9b18c', '#c4c98c', '#d9a69b', '#a8bdad', '#b6a4c7'];
 
+function getMemberRole(roles, memberName) {
+  if (typeof roles === 'string' && roles.trim()) return roles.trim();
+
+  if (roles && typeof roles === 'object' && !Array.isArray(roles)) {
+    const role = roles[memberName] ?? roles.role;
+    if (typeof role === 'string' && role.trim()) return role.trim();
+  }
+
+  return 'Rôle à définir';
+}
+
 export default function ProfilePage() {
   const [members, setMembers] = useState([]);
+  const [selectedMemberIndex, setSelectedMemberIndex] = useState(0);
   const [isLoadingMembers, setIsLoadingMembers] = useState(true);
   const [membersError, setMembersError] = useState(null);
-  const [isAddingMember, setIsAddingMember] = useState(false);
-  const [newMemberName, setNewMemberName] = useState('');
 
   useEffect(() => {
     let isMounted = true;
@@ -17,18 +27,29 @@ export default function ProfilePage() {
     async function loadMembers() {
       const { data, error: queryError } = await supabase
         .from('famille')
-        .select('membres')
-        .limit(1)
-        .maybeSingle();
+        .select('id, membres, roles')
+        .order('id', { ascending: true });
 
       if (!isMounted) return;
 
       if (queryError) {
         setMembersError(`Impossible de charger les membres du foyer : ${queryError.message}`);
-      } else if (data?.membres != null && !Array.isArray(data.membres)) {
-        setMembersError('Le champ « membres » doit contenir une liste de membres.');
+      } else if (
+        !Array.isArray(data) ||
+        data.some(
+          (member) =>
+            !member || typeof member.membres !== 'string' || !member.membres.trim()
+        )
+      ) {
+        setMembersError('Chaque ligne doit contenir le nom d’un membre.');
       } else {
-        setMembers(data?.membres ?? []);
+        setMembers(
+          data.map((member) => ({
+            ...member,
+            membres: member.membres.trim(),
+          }))
+        );
+        setSelectedMemberIndex(0);
       }
 
       setIsLoadingMembers(false);
@@ -41,15 +62,7 @@ export default function ProfilePage() {
     };
   }, []);
 
-  function addMember(event) {
-    event.preventDefault();
-    const name = newMemberName.trim();
-    if (!name) return;
-
-    setMembers((currentMembers) => [...currentMembers, name]);
-    setNewMemberName('');
-    setIsAddingMember(false);
-  }
+  const selectedMember = members[selectedMemberIndex];
 
   return (
     <main className="profile-page">
@@ -63,77 +76,58 @@ export default function ProfilePage() {
 
       <section className="profile-card" aria-labelledby="profile-name">
         <div className="profile-identity">
-          <div className="profile-avatar profile-avatar-main" role="img" aria-label="Avatar d’Angélique">
-            A
+          <div
+            className="profile-avatar profile-avatar-main"
+            role="img"
+            aria-label={selectedMember ? `Avatar de ${selectedMember.membres}` : 'Aucun membre sélectionné'}
+          >
+            {selectedMember?.membres.charAt(0).toLocaleUpperCase('fr') || '?'}
           </div>
           <div>
-            <h2 id="profile-name">Angélique</h2>
-            <p>Responsable des tâches</p>
+            <h2 id="profile-name">{selectedMember?.membres || 'Aucun membre sélectionné'}</h2>
+            <p>
+              {selectedMember
+                ? getMemberRole(selectedMember.roles, selectedMember.membres)
+                : 'Aucun membre dans le foyer'}
+            </p>
           </div>
         </div>
-
-        <dl className="profile-details">
-          <div>
-            <dt>Nom complet</dt>
-            <dd>Angélique — nom à compléter</dd>
-          </div>
-          <div>
-            <dt>Email</dt>
-            <dd>À renseigner</dd>
-          </div>
-          <div>
-            <dt>Rôle dans le foyer</dt>
-            <dd>Responsable des tâches</dd>
-          </div>
-        </dl>
       </section>
 
       <section className="profile-card household-card" aria-labelledby="household-title">
         <div className="household-heading">
           <div>
             <h2 id="household-title">Membres du foyer</h2>
-            <p>{isLoadingMembers ? 'Chargement…' : `${members.length} membres`}</p>
+            <p>
+              {isLoadingMembers
+                ? 'Chargement…'
+                : `${members.length} ${members.length === 1 ? 'membre' : 'membres'}`}
+            </p>
           </div>
-          <button
-            type="button"
-            className="add-member-button"
-            aria-label="Ajouter un membre"
-            aria-expanded={isAddingMember}
-            onClick={() => setIsAddingMember((isOpen) => !isOpen)}
-          >
-            +
-          </button>
         </div>
-
-        {isAddingMember && (
-          <form className="add-member-form" onSubmit={addMember}>
-            <label htmlFor="new-member-name">Prénom du membre</label>
-            <div>
-              <input
-                id="new-member-name"
-                value={newMemberName}
-                onChange={(event) => setNewMemberName(event.target.value)}
-                maxLength={60}
-                required
-                autoFocus
-              />
-              <button type="submit">Ajouter</button>
-            </div>
-          </form>
-        )}
 
         <ul className="household-members">
           {!isLoadingMembers && membersError && <li role="alert">{membersError}</li>}
           {!isLoadingMembers && !membersError && members.map((member, index) => (
-            <li className="household-member" key={`${member}-${index}`}>
-              <span
-                className="profile-avatar member-avatar"
-                style={{ '--avatar-color': avatarColors[index % avatarColors.length] }}
-                aria-hidden="true"
+            <li className="household-member" key={member.id ?? `${member.membres}-${index}`}>
+              <button
+                type="button"
+                className="household-member-button"
+                aria-pressed={selectedMemberIndex === index}
+                onClick={() => setSelectedMemberIndex(index)}
               >
-                {member.charAt(0).toLocaleUpperCase('fr')}
-              </span>
-              <span>{member}</span>
+                <span
+                  className="profile-avatar member-avatar"
+                  style={{ '--avatar-color': avatarColors[index % avatarColors.length] }}
+                  aria-hidden="true"
+                >
+                  {member.membres.charAt(0).toLocaleUpperCase('fr') || '?'}
+                </span>
+                <span className="household-member-name">{member.membres}</span>
+                <span className="household-member-role">
+                  {getMemberRole(member.roles, member.membres)}
+                </span>
+              </button>
             </li>
           ))}
           {!isLoadingMembers && !membersError && members.length === 0 && (

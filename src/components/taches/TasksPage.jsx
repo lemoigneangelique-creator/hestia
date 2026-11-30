@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import BottomNav from '../accueil/BottomNav';
 import { addMonths, getLocalDateString } from '../../lib/taskDates';
 import { supabase } from '../../lib/supabase';
@@ -9,12 +10,18 @@ function formatDueDate(dateString) {
   return new Intl.DateTimeFormat('fr-FR', {
     day: 'numeric',
     month: 'long',
+    year: 'numeric',
     timeZone: 'UTC',
   }).format(new Date(Date.UTC(year, month - 1, day)));
 }
 
 // composant pour afficher la page des tâches
 export default function TaskListScreen() {
+  const [searchParams] = useSearchParams();
+  const requestedFilter = searchParams.get('filter');
+  const taskFilter = ['today', 'upcoming', 'overdue'].includes(requestedFilter)
+    ? requestedFilter
+    : null;
   const [tasks, setTasks] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -177,7 +184,12 @@ export default function TaskListScreen() {
   return (
     <main className="tasks-page">
       <header className="tasks-header">
-        <h1>Liste des tâches</h1>
+        <h1>
+          {taskFilter === 'today' && 'Tâches du jour'}
+          {taskFilter === 'upcoming' && 'Tâches à venir'}
+          {taskFilter === 'overdue' && 'Tâches en retard'}
+          {!taskFilter && 'Liste des tâches'}
+        </h1>
       </header>
 
       {error && <p role="alert">{error}</p>}
@@ -220,20 +232,26 @@ export default function TaskListScreen() {
         </div>
       )}
 
-      <section className="tasks-section">
-        <h2>Aujourd’hui</h2>
-        {renderTasks(todayTasks)}
-      </section>
+      {(!taskFilter || taskFilter === 'today') && (
+        <section className="tasks-section">
+          <h2>Aujourd’hui</h2>
+          {renderTasks(todayTasks)}
+        </section>
+      )}
 
-      <section className="tasks-section">
-        <h2>À venir</h2>
-        {renderTasks(upcomingTasks, true)}
-      </section>
+      {(!taskFilter || taskFilter === 'upcoming') && (
+        <section className="tasks-section">
+          <h2>À venir</h2>
+          {renderTasks(upcomingTasks, true)}
+        </section>
+      )}
 
-      <section className="tasks-section">
-        <h2>En retard</h2>
-        {renderTasks(overdueTasks, true)}
-      </section>
+      {(!taskFilter || taskFilter === 'overdue') && (
+        <section className="tasks-section">
+          <h2>En retard</h2>
+          {renderTasks(overdueTasks, true)}
+        </section>
+      )}
 
       <BottomNav />
     </main>
